@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гайдик по питону :3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #ede9e0;
+      --text: #1f1e1b;
+      --muted: #6c685f;
+      --border: #dcd6ca;
+      --accent: #2c5e4f;
+      --accent-soft: #e4ede9;
+      --warn-bg: #f5ebe4;
+      --warn-border: #d9b8a3;
+      --code-bg: #23221f;
+      --code-text: #f1eee8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 20px 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toc-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .toc-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .progress-track {
+      height: 2px;
+      background: var(--border);
+      width: 100%;
+      margin-bottom: 32px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 12.5%;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 36px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: clamp(22px, 4vw, 27px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 4px;
+      margin: 18px 0;
+      font-size: 15px;
+    }
+
+    .note.warm {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left-color: #a65c37;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 16px;
+    }
+
+    .card-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .card p {
+      font-size: 14.5px;
+      margin-bottom: 8px;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .type-list {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .type-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 15px;
+    }
+
+    .type-ex {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .type-desc {
+      font-size: 14.5px;
+      margin: 0;
+    }
+
+    .code-wrap {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 6px;
+      margin: 16px 0;
+      overflow: hidden;
+      border: 1px solid #161513;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1b1a17;
+      border-bottom: 1px solid #312f2b;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: #9e998e;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #45423c;
+      color: #dedad0;
+      border-radius: 4px;
+      padding: 2px 9px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: #33312c;
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    code.inline {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .kw { color: #d69d72; }
+    .fn { color: #8ab8a8; }
+    .str { color: #b5c98a; }
+    .num { color: #d9b87c; }
+    .cm { color: #7e7a70; font-style: italic; }
+
+    ul.clean {
+      list-style: none;
+      margin: 12px 0 18px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+
+    ul.clean li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      margin-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 5px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-btn.primary:hover:not(:disabled) {
+      background: #234c3f;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .hint-keys {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toc-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 30, 27, 0.4);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .toc-overlay.open {
+      display: flex;
+    }
+
+    .toc-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .toc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toc-list {
+      list-style: none;
+    }
+
+    .toc-item {
+      display: flex;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14.5px;
+      transition: background 0.12s;
+    }
+
+    .toc-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .toc-item.current {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .toc-num {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 620px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .hint-keys {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="toc-btn" id="openToc">Оглавление</button>
+        <span>питончииик :3</span>
+      </div>
+      <div id="counter">01 / 08</div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <main>
+      <!-- СЛАЙД 1 -->
+      <section class="slide active" data-title="Привеееть >:3">
+        <div class="kicker">старт</div>
+        <h1>Привеееть &gt;:3</h1>
+        <p class="lead">Сделаль для тебя небольшой гайдик по питону — максимально простыми словами и без душных учебников.</p>
+
+        <p>Я постаралься обьяснить все как смог, надеюсь што будет панятна :3</p>
+
+        <div class="note">
+          Если что-то будет непонятно или вылезет какая-то ашибка, то пишиии , я памагууу >:3
+        </div>
+
+        <p style="color: var(--muted); font-size: 14px; margin-top: 20px;">
+          Листай кнопочками снизу или стрелками на клаве :3
+        </p>
+      </section>
+
+      <!-- СЛАЙД 2 -->
+      <section class="slide" data-title="Блок 1 · Установка">
+        <div class="kicker">Блок 1 · Установка</div>
+        <h2>Как вообще запускать питон :3</h2>
+        <p>Короче, смотри — у тебя есть два вариантика как программировать на питоне:</p>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Вариант 1 · Онлайн</div>
+            <p>По простому — через онлайн редактор с питоном, прямо в браузере (например, <a href="https://www.programiz.com/python-programming/online-compiler/" target="_blank" rel="noopener">Programiz</a>).</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Вариант 2 · На пк (лучше!)</div>
+            <p>Самостоятельная установка его на пк :3</p>
+            <p>Я бы на твоём месте выбрал бы именно этот вариантик, так фто вот как это надо делать:</p>
+          </div>
+        </div>
+
+        <div class="note">
+          Тебе нужно скачать программку Thonny — в интернете многа источников, ты точна найдешь нужный :3 В этой программе уже есть всё, что тебе будет нужно для начала &gt;:3
+        </div>
+      </section>
+
+      <!-- СЛАЙД 3 -->
+      <section class="slide" data-title="Блок 2 · Вывод текста (print)">
+        <div class="kicker">Блок 2 · Основы</div>
+        <h2>Выводим текст на экран: print()</h2>
+        <p>Смотри — в питоне, как и в любом другом языке программирования (на будущее, для сокращения — <strong>ЯП</strong>) есть функция вывода текста на экран. На питоне она пишется так — <code class="inline">print()</code>.</p>
+
+        <div class="note warm">
+          Но ты не можешь просто написать <code class="inline">print(Привет)</code> — программа выведет ошибку! Знаешь почему?
+        </div>
+
+        <p>Потому что текст всегда должен быть в апострофах <code class="inline">' '</code> или в кавычках <code class="inline">" "</code>. Текст всегда записывается в них, и любой аргумент внутри таких кавычек будет считаться текстом… даже числа :3</p>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Скопировать</button>
+          </div>
+          <pre><code><span class="fn">print</span>(<span class="str">"Привет"</span>)   <span class="cm"># вот так — все будет харашо :3</span></code></pre>
+        </div>
+      </section>
+
+      <!-- СЛАЙД 4 -->
+      <section class="slide" data-title="Блок 2 · Переменные и типы">
+        <div class="kicker">Блок 2 · Основы</div>
+        <h2>Переменные и типы данных</h2>
+        <p>Однако это не единственное, что тебе стоит узнать для начала. Тебе нужны <strong>Переменные</strong> — это некоторые ячейки, куда ты можешь положить данные определённых типов, и они будут там храниться :3</p>
+
+        <p>Типы данных бывают разные, но для понимания опишу несколько простеньких:</p>
+
+        <div class="type-list">
+          <div class="type-row">
+            <div class="type-ex">1 , 5 , 18 , 0 , -4 , -15</div>
+            <p class="type-desc">Это все <strong>цельные числа</strong> — хоть отрицательные, хоть положительные, главное чтобы они были <strong>ЦеЛыМи! &gt;:3</strong></p>
+          </div>
+          <div class="type-row">
+            <div class="type-ex">5.09 , 4.12 , 7.1 , -0.2</div>
+            <p class="type-desc">Это уже числа с плавающей запятой, или по-простому — <strong>вещественные</strong>. Они отличаются тем, что могут быть дробными :3 Но для обозначения остатка ставится <strong>точкааа</strong>, а не запятая &gt;:3</p>
+          </div>
+          <div class="type-row">
+            <div class="type-ex">"Привеееть &gt;:3" · 'Это тоже текст ! :3'</div>
+            <p class="type-desc">Это, как мы уже с тобой поняли, <strong>текстик</strong> :3</p>
+          </div>
+          <div class="type-row">
+            <div class="type-ex">True \ False</div>
+            <p class="type-desc">Параметры, обозначающие <strong>правду</strong> или <strong>ложь</strong> в отношении каких-либо выражений. По ним станет понятнее чуть позже :3</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- СЛАЙД 5 -->
+      <section class="slide" data-title="Блок 2 · Имя переменной и f-строка">
+        <div class="kicker">Блок 2 · Основы</div>
+        <h2>Кладём данные в переменную и f-строки</h2>
+        <p>Сама суть переменных в том, что мы можем назвать переменную условно <code class="inline">name</code> (что в переводе — имя). Обычно переменные называются английскими символами и не начинаются с цифр :3</p>
+
+        <p>Допустим, у нас есть переменная <code class="inline">name</code>, куда мы хотим положить твоё имя :3 Это будет выглядеть так:</p>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Скопировать</button>
+          </div>
+          <pre><code>name = <span class="str">"Степа :3"</span></code></pre>
+        </div>
+
+        <p>Это значит, что переменная <code class="inline">name</code> приравнивает к себе значение текстовых данных <code class="inline">"Степа :3"</code> — вот и все ^w^</p>
+
+        <p style="margin-top: 16px;">А ещё можно соединять участки вывода текста из <code class="inline">print</code> с переменными:</p>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Скопировать</button>
+          </div>
+          <pre><code><span class="fn">print</span>(<span class="str">f"Привет,{</span>name<span class="str">}!"</span>)</code></pre>
+        </div>
+
+        <div class="note">
+          Это <strong>f-строка</strong>: перед кавычками нужно поставить букавку <code class="inline">f</code>, а в самих кавычках контейнер из двух фигурных скобок <code class="inline">{}</code> — в них нужно вписать название переменной :3
+        </div>
+      </section>
+
+      <!-- СЛАЙД 6 -->
+      <section class="slide" data-title="Блок 3 · Условия (теория)">
+        <div class="kicker">Блок 3 · Условия</div>
+        <h2>Логика: if, elif и else</h2>
+        <p>Это уже чуть-чуть сложнее, ибо начинается логика — но не баииись, это не тяжело :3</p>
+        <p>Суть в том, что у нас есть логические операторы:</p>
+
+        <ul class="clean">
+          <li>
+            <strong><code class="inline">if</code></strong> — дословно переводится как «если». Проверяет условие определённой записи <strong>В ПЕРВЫЙ РАЗ &gt;:3</strong>
+          </li>
+          <li>
+            <strong><code class="inline">elif</code></strong> — «иначе если». Дополнительное условие, которое ставится после <code class="inline">if</code>. Служит для того, чтобы продолжить логическую цепочку, если после <code class="inline">if</code> есть ещё варианты исхода событий :3
+          </li>
+          <li>
+            <strong><code class="inline">else</code></strong> — заключающий оператор. Он нужен, чтобы раз и навсегда закрыть логическую цепочку, обозначает исключающий аргументик :3
+          </li>
+        </ul>
+
+        <div class="note">
+          Сейчас посмотрим на практике, чтобы ты не парилься :3
+        </div>
+      </section>
+
+      <!-- СЛАЙД 7 -->
+      <section class="slide" data-title="Блок 3 · Условия на практике">
+        <div class="kicker">Блок 3 · Условия</div>
+        <h2>Практика с погодой и input()</h2>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Скопировать</button>
+          </div>
+          <pre><code>weather = <span class="fn">input</span>(<span class="str">"На улице дождь? (да/нет): "</span>)
+
+<span class="kw">if</span> weather == <span class="str">"да"</span>:
+    <span class="fn">print</span>(<span class="str">"Сидии домаааа :P"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Иди гуляять &gt;:3"</span>)</code></pre>
+        </div>
+
+        <p>Что это значит на схеме? Давай объясню:</p>
+        <ul class="clean">
+          <li>У нас есть переменная <code class="inline">weather</code> с функцией <code class="inline">input()</code> — если кратко, она позволяет вводить свои значения в переменные прямо на ходу :3</li>
+          <li>Дословно код читается так: <em>если погода == "да" (ну то есть идёт дождь) то: пишем("Сидии домаааа :P") Иначе: пишем("Иди гуляять &gt;:3")</em>.</li>
+          <li>Символ двоеточия <code class="inline">:</code> после условия обозначает как раз-таки «ТО» :3</li>
+          <li>Мы ставим <code class="inline">==</code>, а не <code class="inline">=</code>, потому что <code class="inline">=</code> это присвоение, а <code class="inline">==</code> — уже проверка на условие :3</li>
+          <li>А <code class="inline">else</code> ставим в заключение потому, что больше вариантов кроме «нет» у нас просто нет, и можно смело закрыть всё через <code class="inline">else</code> &gt;:3</li>
+        </ul>
+      </section>
+
+      <!-- СЛАЙД 8 -->
+      <section class="slide" data-title="Мини-шпаргалка :3">
+        <div class="kicker">финал первой части</div>
+        <h2>Вот и вся база для старта ^w^ (нуу.. точнее я просто написал то, что пока успель :3 , ну и чуть чуть - потомушта вдруг ты не паймеш, это проба так сказать :3)</h2>
+        <p>Вот еще кратенько на всякий:</p>
+
+        <ul class="clean">
+          <li><code class="inline">print("...")</code> — выводит текст на экран (кавычки обязательны!).</li>
+          <li><code class="inline">name = "Степа :3"</code> — переменная-ячейка, хранит данные.</li>
+          <li><code class="inline">f"Привет,{name}!"</code> — вставляет переменную прямо в текст.</li>
+          <li><code class="inline">input("...")</code> — спрашивает что-то у человека и сохраняет ответ.</li>
+          <li><code class="inline">if / elif / else</code> — развилка с условиями (<code class="inline">==</code> проверяет, <code class="inline">:</code> значит «то»).</li>
+        </ul>
+
+        <div class="note">
+          Потыкай эти примеры в <strong>Thonny</strong>, поменяй там фразы под себя и тд :3 , ну и пиши там если фто :3
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <button class="nav-btn" id="prevBtn">← Назад</button>
+      <span class="hint-keys">клавиши ← и →</span>
+      <button class="nav-btn primary" id="nextBtn">Дальше →</button>
+    </footer>
+  </div>
+
+  <div class="toc-overlay" id="tocOverlay">
+    <div class="toc-panel">
+      <div class="toc-header">
+        <span>ОГЛАВЛЕНИЕ</span>
+        <button class="toc-btn" id="closeToc">Закрыть</button>
+      </div>
+      <ul class="toc-list" id="tocList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    const tocOverlay = document.getElementById('tocOverlay');
+    const tocList = document.getElementById('tocList');
+
+    let current = 0;
+
+    const hashMatch = window.location.hash.match(/slide-(\d+)/);
+    if (hashMatch) {
+      const idx = parseInt(hashMatch[1], 10) - 1;
+      if (idx >= 0 && idx < slides.length) current = idx;
+    }
+
+    function renderToc() {
+      tocList.innerHTML = '';
+      slides.forEach((slide, i) => {
+        const li = document.createElement('li');
+        li.className = 'toc-item' + (i === current ? ' current' : '');
+        const num = String(i + 1).padStart(2, '0');
+        li.innerHTML = `<span class="toc-num">${num}</span><span>${slide.dataset.title}</span>`;
+        li.addEventListener('click', () => {
+          goTo(i);
+          tocOverlay.classList.remove('open');
+        });
+        tocList.appendChild(li);
+      });
+    }
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+
+      const num = String(current + 1).padStart(2, '0');
+      const total = String(slides.length).padStart(2, '0');
+      counter.textContent = `${num} / ${total}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      nextBtn.textContent = current === slides.length - 1 ? 'Всё :3' : 'Дальше →';
+
+      history.replaceState(null, '', `#slide-${current + 1}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderToc();
+    }
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (tocOverlay.classList.contains('open')) {
+        if (e.key === 'Escape') tocOverlay.classList.remove('open');
+        return;
+      }
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 60) {
+        if (diff < 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+
+    document.getElementById('openToc').addEventListener('click', () => tocOverlay.classList.add('open'));
+    document.getElementById('closeToc').addEventListener('click', () => tocOverlay.classList.remove('open'));
+    tocOverlay.addEventListener('click', (e) => {
+      if (e.target === tocOverlay) tocOverlay.classList.remove('open');
+    });
+
+    function copyCode(btn) {
+      const code = btn.closest('.code-wrap').querySelector('pre').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Скопировано!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    goTo(current);
+  </script>
+</body>
+</html>
